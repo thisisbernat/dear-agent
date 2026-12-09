@@ -15,6 +15,8 @@ Works portably across **Claude Code**, **Codex**, **Antigravity**, and **OpenCod
 
 ### Via `skills` CLI
 
+Install with the [`skills` CLI](https://github.com/vercel-labs/skills):
+
 ```sh
 npx skills add thisisbernat/dear-agent
 ```
