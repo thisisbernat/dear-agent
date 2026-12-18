@@ -7,7 +7,7 @@ Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / 
 
 When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter and layout limits, invocation choice, and router skills. When the skill ships scripts, also read "Advanced: Skills with executable code" in Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 
-The document is done when every section below has been held against it, and each has either changed the text or found nothing to change. When a rule was seen skipped, a line is in dispute, the model it runs on changed, or the document is shared with a team or guards a fragile operation, read [`EVALUATION.md`](EVALUATION.md) and take the cheapest level that settles it.
+The document is done when every section below has been held against it, and the reply that hands it over lists each section by its heading with what it changed, or "nothing". The list is the check's output: a check that leaves no trace is the first casualty of premature completion, and the list lets the reader see it ran. When a rule was seen skipped, a line is in dispute, the model it runs on changed, or the document is shared with a team or guards a fragile operation, read [`EVALUATION.md`](EVALUATION.md) and take the cheapest level that settles it.
 
 ## Context pointers
 
