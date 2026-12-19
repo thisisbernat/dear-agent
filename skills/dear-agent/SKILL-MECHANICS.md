@@ -6,7 +6,7 @@ The skill-specific branch of [`dear-agent`](SKILL.md): what changes when the doc
 
 Anthropic's published limits for a skill ([skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), checked December 2026):
 
-- **`name`**: at most 64 characters; lowercase letters, numbers and hyphens only; no XML tags; without the reserved words `anthropic` and `claude`. Consider the gerund form (`processing-pdfs`).
+- **`name`**: at most 64 characters; lowercase letters, numbers and hyphens only; no XML tags; without the reserved words `anthropic` and `claude` (that ban is enforced by `claude.ai` and the Skills API; Claude Code CLI itself only reserves `synced` and `anthropic-skills` / `anthropic-skills:*` outside a plugin). Consider the gerund form (`processing-pdfs`).
 - **`description`**: non-empty, at most 1,024 characters, no XML tags. Write it in third person ("Processes Excel files and generates reports"): it is injected into the system prompt, and "I can" or "You can" there causes discovery problems.
 - **`SKILL.md` body**: under 500 lines; split into reference files when approaching that.
 - **References one level deep from `SKILL.md`**: link every reference file from `SKILL.md` directly, since a file reached through another reference file may be only partially read.
