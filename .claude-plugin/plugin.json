@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "dear-agent",
+  "version": "0.1.0",
+  "description": "Write documents agents consume, and configure Claude Code repositories.",
+  "author": {
+    "name": "Bernat Escarrà"
+  },
+  "homepage": "https://github.com/thisisbernat/dear-agent",
+  "repository": "https://github.com/thisisbernat/dear-agent",
+  "license": "MIT",
+  "keywords": ["skills", "agents", "claude-code"]
+}

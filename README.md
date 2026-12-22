@@ -63,6 +63,25 @@ cp -R "$REPO/skills/dear-agent" ~/.gemini/config/skills/
 
 The symlinked skills update with `git pull`; repeat the Antigravity copy after each pull.
 
+## Development
+
+Every push runs [`scripts/check.mjs`](scripts/check.mjs), which checks the skill size limits and all links, and `claude plugin validate`. To run them locally:
+
+```sh
+node scripts/check.mjs    # add --offline to skip external links
+claude plugin validate --strict . && claude plugin validate --strict skills
+```
+
+Before pushing a change to a skill's rules or description, run the evals in [`evals/`](evals). They give Claude Code four small tasks, three times with the skills and three times without, and report the difference:
+
+```sh
+claude plugin eval . --trust-plugin --scaffold --allow-tools Write Edit --no-publish -j 6 --max-cost-usd 8
+```
+
+The 24 runs take about a minute and cost around $3 at list price, counted against your Claude plan. One miss in three runs can be chance, so repeat that case with `--case <name> --runs 9 --ablation none` before changing a skill over it. `small-edit-no-report` guards against a past mistake in `dear-agent`, so it should pass with and without the skills. The evals cover Claude Code only.
+
+A scheduled agent follows [`scripts/drift-check.md`](scripts/drift-check.md) every 30 days to compare `ps-claude` with the live Claude Code docs, and lists any differences in a GitHub issue.
+
 ## Origin and License
 
 `dear-agent` was originally forked from `writing-for-agents` in [mattpocock/skills](https://github.com/mattpocock/skills) (`skills/productivity/writing-for-agents` at commit `1fffdf0`) and substantially rewritten.
