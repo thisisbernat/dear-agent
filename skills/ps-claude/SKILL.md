@@ -11,7 +11,7 @@ Claude Code's settings keys, slash commands, and CLI flags change frequently. Be
 
 ## Primitive router
 
-Pick the lowest-friction primitive that matches the failure cost. Advisory primitives guide the model; enforced primitives block or run deterministically even when context compacts or the model slips. Read only the branch file that applies:
+Pick the lowest-friction primitive that matches the failure cost. Advisory primitives guide the model; enforced primitives block or run deterministically even when context compacts or the model slips. Before answering or editing, read the one branch file your row names, even when the primitive looks familiar: it holds the traps and required settings this table leaves out.
 
 | What you need | Primitive | Enforcement | Read |
 | :- | :- | :- | :- |
