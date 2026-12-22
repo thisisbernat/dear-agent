@@ -27,9 +27,13 @@ const anchors = (f) =>
   );
 
 // Skill limits
-const skills = readdirSync("skills", { withFileTypes: true }).filter((d) => d.isDirectory());
-for (const { name: folder } of skills) {
-  const dir = join("skills", folder);
+const skills = ["skills", ".claude/skills"].flatMap((root) =>
+  readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => [root, d.name]),
+);
+for (const [root, folder] of skills) {
+  const dir = join(root, folder);
   const file = join(dir, "SKILL.md");
   if (!existsSync(file)) {
     errors.push(`${dir}: no SKILL.md`);

@@ -80,7 +80,7 @@ claude plugin eval . --trust-plugin --scaffold --allow-tools Write Edit --no-pub
 
 The 24 runs take about a minute and cost around $3 at list price, counted against your Claude plan. One miss in three runs can be chance, so repeat that case with `--case <name> --runs 9 --ablation none` before changing a skill over it. `small-edit-no-report` guards against a past mistake in `dear-agent`, so it should pass with and without the skills. The evals cover Claude Code only.
 
-On the first of each month, [`drift-check/run.sh`](drift-check/run.sh) has `claude -p` compare `ps-claude` with the live Claude Code docs, and lists any differences in a GitHub issue. A systemd user timer starts it. To install the timer from a checkout at `~/Projects/thisisbernat/dear-agent`:
+On the first of each month, [`drift-check/run.sh`](drift-check/run.sh) has `claude -p` compare `ps-claude` with the live Claude Code docs, and opens an issue labelled `drift` for each new difference. The repo's own [`fix-drift`](.claude/skills/fix-drift/SKILL.md) skill then fixes each one in a pull request: run `/fix-drift`, or `/fix-drift 12` for one issue. To reject a difference, close its issue as not planned and it won't be reported again. A systemd user timer starts the check. To install the timer from a checkout at `~/Projects/thisisbernat/dear-agent`:
 
 ```sh
 systemctl --user link "$PWD"/drift-check/ps-claude-drift-check.{service,timer}
