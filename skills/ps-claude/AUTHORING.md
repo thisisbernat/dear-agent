@@ -25,7 +25,7 @@ Place modular rules under `.claude/rules/` (discovered recursively, including su
 - **Without `paths`**: loads at session startup like `CLAUDE.md`.
 - **With `paths`**: loads on demand when Claude reads, writes, or edits a matching file (including single-file `cat`/`head` reads). Patterns are globs relative to the directory containing `.claude` (for `~/.claude/rules/`, relative to the primary working directory).
 - **Frontmatter trap**: `paths` (YAML list or comma-separated string) is the only key Claude Code reads in a rule; other keys are ignored silently, and invalid YAML causes the rule to load unconditionally at startup. Run `claude --debug` to catch parse errors.
-- **Symlink trap**: symlinks pointing outside the working directory require external-import approval and ignore `paths`. Use `~/.claude/rules/` for personal rules shared across repos.
+- **Symlink trap**: rules symlinked from outside the working directory load only after external-import approval, and those with a `paths` field don't load even then. Use `~/.claude/rules/` for personal rules shared across repos.
 
 ## Claude Code skills (.claude/skills/)
 
