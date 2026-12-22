@@ -37,7 +37,7 @@ Universal skill limits and invocation tradeoffs live in `dear-agent` (`SKILL-MEC
   - `paths`: activates the skill only for matching files.
   - `disable-model-invocation: true`: user-only `/name` invocation; also prevents preloading into subagents and running from session-scoped scheduled tasks.
   - `user-invocable: false`: hides background-knowledge skills from `/` while keeping them model-invocable.
-- **Tool, effort, and hook overrides**: `allowed-tools` pre-approves tools for the turn/fork; `disallowed-tools` denies them; `effort` and `model` override session defaults; `hooks` attaches lifecycle hooks scoped to the skill; `argument-hint` / `arguments` and `` !`cmd` `` dynamic injection parameterize slash runs. For MCP tools, use `ServerName:tool_name` in prose, but `mcp__<server>__<tool>` (or `mcp__<server>__*`) in `allowed-tools`, subagent `tools`/`disallowedTools`, and `permissions` rules.
+- **Tool, effort, and hook overrides**: `allowed-tools` pre-approves tools for the turn/fork; `disallowed-tools` denies them; `effort` overrides the session's level for the turn, and `model` does the same only when the user types `/name` (when Claude invokes the skill, the session keeps its model; with `context: fork`, both apply to the fork); `hooks` attaches lifecycle hooks scoped to the skill; `argument-hint` / `arguments` and `` !`cmd` `` dynamic injection parameterize slash runs. For MCP tools, use `ServerName:tool_name` in prose, but `mcp__<server>__<tool>` (or `mcp__<server>__*`) in `allowed-tools`, subagent `tools`/`disallowedTools`, and `permissions` rules.
 - **The `verify` skill convention (`.claude/skills/verify/SKILL.md`)**: document how to run and exercise the project the way a real user does (install, start, seed test data, exercise the changed path, try a failing case, capture output or a screenshot). Write it so it runs headless from a fresh clone in a cloud session. Claude Code reminds Claude to follow `verify` before committing, and `/verify` uses or scaffolds it; because it is still advisory prose, pair it with hooks and CI for checks that cannot be skipped (see [`VERIFICATION.md`](VERIFICATION.md)).
 
 ## Custom subagents (.claude/agents/)
@@ -46,8 +46,8 @@ Subagents live in `.claude/agents/` (project) or `~/.claude/agents/` (user) as M
 
 - **Frontmatter casing and validation**: fields use `camelCase` (`name` and `description` required; names cannot contain `:`). Misspelled keys are silently ignored; run `claude --debug` and check `~/.claude/debug/<session-id>.txt` for `does not recognize or apply`.
 - **High-leverage fields**:
-  - `tools` / `disallowedTools`: restrict capabilities. **Trap**: `disallowedTools` with a specifier like `Bash(git push *)` removes the entire `Bash` tool; use a `PreToolUse` hook in the subagent's `hooks` frontmatter for conditional blocks.
-  - `permissionMode`: e.g. `plan` for read-only reviewers, `dontAsk`, `acceptEdits`, `auto`.
+  - `tools` / `disallowedTools`: restrict capabilities. **Trap**: `disallowedTools` with a specifier like `Bash(git push *)` removes the entire `Bash` tool. To block specific commands, use `permissions.deny` in settings, which covers the main conversation and every subagent. A `PreToolUse` hook in the subagent's `hooks` frontmatter limits the block to that subagent, but a project subagent runs without its frontmatter hooks until that exact folder is trusted (a trusted parent folder or a `claude -p` run doesn't count), and only the debug log says so.
+  - `permissionMode`: e.g. `dontAsk`, `acceptEdits`, `auto`. **Trap**: it applies only while the main session is in `default` or `dontAsk`; in `auto` (the interactive default), `acceptEdits`, `bypassPermissions`, or `plan`, the subagent takes the main session's mode. Make a reviewer read-only with `tools: Read, Grep, Glob`, leaving out `Bash` because it can write files.
   - `isolation: worktree`: gives parallel editing subagents separate git worktrees to avoid file collisions.
   - `maxTurns`: bounds unattended subagent loops.
   - `skills`: preloads full skill contents at startup (not just descriptions).
@@ -73,4 +73,4 @@ Place a short, owner-authored `REVIEW.md` at the repo root so automated reviewer
 - Memory, `AGENTS.md`, and `.claude/rules/`: `https://code.claude.com/docs/en/memory.md`
 - Skills frontmatter and dynamic injection: `https://code.claude.com/docs/en/skills.md`
 - Custom subagents: `https://code.claude.com/docs/en/sub-agents.md`
-- Code review and `REVIEW.md`: `https://code.claude.com/docs/en/code-review.md`
+- `REVIEW.md`: `https://code.claude.com/docs/en/code-review-customize.md`

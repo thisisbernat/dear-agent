@@ -21,7 +21,7 @@ Pick the lowest-friction primitive that matches the failure cost. Advisory primi
 | Fresh-context specialist or parallel worker | `.claude/agents/*.md` or skill `context: fork` | Advisory + tool/worktree bounds | [`AUTHORING.md`](AUTHORING.md) |
 | Criteria for automated PR review | `REVIEW.md` (on default branch) | Advisory | [`AUTHORING.md`](AUTHORING.md) |
 | Judgment-based approval without prompts | `autoMode` in `~/.claude/settings.json` | Classifier model | [`SAFETY.md`](SAFETY.md) |
-| Block irreversible commands or secret reads | `permissions.deny` + OS `sandbox` | Enforced (harness / OS) | [`SAFETY.md`](SAFETY.md) |
+| Block irreversible commands or secret reads | `permissions.deny` + OS `sandbox` | Enforced (harness / OS), with gaps listed there | [`SAFETY.md`](SAFETY.md) |
 | Unattended long runs away from laptop secrets | Cloud session (`claude --cloud`) | Enforced (isolated VM) | [`SAFETY.md`](SAFETY.md) |
 | Mandatory format, lint, or pre-stop checks | Hooks in `.claude/settings.json` | Enforced (local & single-repo cloud) | [`VERIFICATION.md`](VERIFICATION.md) |
 | Unbypassable merge gate & check integrity | CI + `CODEOWNERS` + branch rules | Enforced (GitHub) | [`VERIFICATION.md`](VERIFICATION.md) |

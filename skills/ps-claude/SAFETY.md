@@ -33,7 +33,7 @@ Split deny rules by scope:
 - **Committed `.claude/settings.json` (project)**:
   - `Read(...)` for git-ignored secret files (discover candidates with `git ls-files --others --ignored --exclude-standard --directory`).
   - `Bash(...)` for irreversible commands: discarding uncommitted work (`git * --hard*`, `git checkout -- *`, `git clean *`, `git restore *`, `git stash drop *`), merging (`gh pr merge *`, `gh api *merge*`), publishing, deploying, or deleting data.
-  - `Edit(...)` for files that decide what passes (`.claude/hooks/**`, `.claude/settings*.json`, `scripts/check.sh`, acceptance test folders).
+  - `Edit(...)` for files that decide what passes (`.claude/hooks/**`, `.claude/settings.json`, `.claude/settings.local.json`, `scripts/check.sh`, acceptance test folders).
 - **Personal `~/.claude/settings.json` (user)**: `Read(~/.ssh/**)`, `Read(~/.aws/**)`, and files exporting shell tokens.
 
 Verify rules loaded by starting a fresh session and checking `/permissions`.
@@ -42,19 +42,22 @@ Verify rules loaded by starting a fresh session and checking `/permissions`.
 
 1. **Working directory**: repo `.claude/settings.json` loads only when Claude Code starts from the folder containing `.claude`.
 2. **Command text matching**: `Bash(...)` matches the literal command string only (`Bash(git checkout -- *)` misses `git checkout .` and `sh -c 'git checkout -- .'`).
-3. **Indirect reads**: `Read(/.env)` covers only the root file (use `Read(.env)` for subdirectories, and list `.env.production` separately). It catches `cat`/`head`/`sed` naming the file, but not `grep -r`, `source .env`, or a test runner / dependency script reading `.env`.
+3. **Indirect reads and writes**: `Read(/.env)` covers only the root file (use `Read(.env)` for subdirectories, and list `.env.production` separately). It catches `cat`/`head`/`sed` naming the file, but not `grep -r`, `source .env`, or a test runner / dependency script reading `.env`. `Edit(...)` rules have the same gap: they catch `sed`, `tee`, and redirects naming the file, but a script run through `Bash` can still rewrite a protected test or `check.sh`. With the sandbox on, both kinds of rule also bind child processes; on Linux and WSL2 an `Edit` rule does so only for plain paths or a trailing `/**`. Without it, CI + `CODEOWNERS` is what catches the change.
 4. **Built-in tools and cloud gaps**: deny rules do not cover built-in GitHub tools in cloud sessions, and Project cloud threads ignore repo `.claude/settings.json` completely.
 
 ## OS sandbox
 
-On macOS (Seatbelt) and Linux/WSL2 (`bubblewrap` + `socat`; unavailable on native Windows), the sandbox confines **shell commands and every child process they spawn** (including dependencies and test runners) at the OS level: enforcing `Read` deny rules, restricting writes to the project and temp directories, blocking SSH keys, and gating outbound network hosts.
+On macOS (Seatbelt) and Linux/WSL2 (`bubblewrap` + `socat`; unavailable on native Windows), the sandbox confines **shell commands and every child process they spawn** (including dependencies and test runners) at the OS level: enforcing `Read` and `Edit` deny rules, restricting writes to the project and temp directories, hiding common credential locations such as `~/.ssh` and `~/.aws` (v2.1.341 or later, and not in some Claude Desktop sessions), and gating outbound network hosts.
 
-Strict user posture in `~/.claude/settings.json` (verify exact keys against `sandboxing.md`):
+Use it to limit accidents. Anthropic's docs state it is not a security boundary, since whoever chooses the commands Claude runs, such as a malicious repo, can get around it. Run untrusted code in a cloud session, container, or VM instead.
+
+Strict user posture in `~/.claude/settings.json` (verify exact keys against `settings-reference.md`):
 
 - `sandbox.enabled: true` and `sandbox.failIfUnavailable: true` (refuse to start unsandboxed).
-- `sandbox.autoAllowBashIfSandboxed: false` (commands still pass permission rules and classifier).
+- `sandbox.autoAllowBashIfSandboxed: false` (the default since v2.1.324; commands still pass permission rules and classifier).
 - `sandbox.allowUnsandboxedCommands: false` (prevent retrying blocked commands outside the sandbox).
 - `sandbox.credentials.envVars`: add a `mode: "deny"` entry for every sensitive token exported in your shell, plus a `Read` deny rule for the file exporting it.
+- `sandbox.credentials.files`: npm, GitHub CLI, Git-over-HTTPS, Docker, and Kubernetes credentials stay readable by default because everyday commands use them. Add a `mode: "deny"` entry for each one the project's commands can work without.
 - Network: list required hosts in `sandbox.network.allowedDomains`; set `strictAllowlist: true` if you do not want the classifier allowing extra hosts.
 
 **Sandbox traps**:
@@ -89,5 +92,6 @@ Because Project cloud threads do not load repo deny rules or hooks (and can use 
 
 - Permissions and rule syntax: `https://code.claude.com/docs/en/permissions.md`
 - Settings files and precedence: `https://code.claude.com/docs/en/settings.md`
-- Sandboxing: `https://code.claude.com/docs/en/sandboxing.md`
+- Sandboxing: `https://code.claude.com/docs/en/sandboxing.md` (overview), `https://code.claude.com/docs/en/sandbox-setup.md` (setup), `https://code.claude.com/docs/en/sandbox-reference.md` (what is covered), `https://code.claude.com/docs/en/settings-reference.md` (exact keys)
 - Cloud sessions: `https://code.claude.com/docs/en/claude-code-on-the-web.md`
+- Cloud environments (network, secrets, setup scripts, what carries over): `https://code.claude.com/docs/en/cloud-environments.md`

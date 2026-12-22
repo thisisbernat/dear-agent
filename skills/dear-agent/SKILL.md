@@ -1,13 +1,20 @@
 ---
 name: dear-agent
-description: Writing documents for agents. Use when creating or editing skills, AGENTS.md, CLAUDE.md, documents they point to, or .md files (except README.md, machine-generated files like changelogs, or files declared for humans).
+description: Writing documents for agents. Use when creating or editing skills, AGENTS.md, CLAUDE.md, documents they point to, or other .md files (except README.md, CONTRIBUTING.md and similar community files, documentation-site pages, machine-generated files like changelogs, or files declared for humans).
 ---
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a document reached by a pointer, or any `.md` file by default. Treat `.md` files as addressed exclusively to agents unless the user says otherwise, the file declares a human or shared audience, or it is `README.md` or a machine-generated file (such as a changelog): human-only prose spends context and attention without changing agent behaviour, so prune anything that is not useful to an agent. The same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a document reached by a pointer, or any `.md` file by default. Treat `.md` files as addressed exclusively to agents: human-only prose spends context and attention without changing agent behaviour, so prune anything that is not useful to an agent. Leave out of this the files people read, even when an agent document points to them, since pruning them takes away what their readers came for:
+
+- `README.md` and community files (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates)
+- pages of a documentation site
+- machine-generated files, such as a changelog
+- any file that declares a human or shared audience, or that the user says is for people
+
+The same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
 When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter and layout limits, invocation choice, and router skills. When the skill ships scripts, also read "Advanced: Skills with executable code" in Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 
-The document is done when every section below has been held against it, and the reply that hands it over lists each section by its heading with what it changed, or "nothing". The list is the check's output: a check that leaves no trace is the first casualty of premature completion, and the list lets the user see it ran. When a rule was seen skipped, a line is in dispute, the model it runs on changed, or the document is shared with a team or guards a fragile operation, read [`EVALUATION.md`](EVALUATION.md) and take the cheapest level that settles it.
+A new document, or an edit that adds, removes, or restructures a section, is done when every section below has been held against the document, and the reply that hands it over lists each section by its heading with what it changed, or "nothing". The list is the check's output: a check that leaves no trace is the first casualty of premature completion, and the list lets the user see it ran. A smaller edit is done when the changed lines have been held against the sections that bear on them, with no list: a full report on a one-line change costs more than it catches. When a rule was seen skipped, a line is in dispute, the model it runs on changed, or the document is shared with a team or guards a fragile operation, read [`EVALUATION.md`](EVALUATION.md) and take the cheapest level that settles it.
 
 ## Context pointers
 

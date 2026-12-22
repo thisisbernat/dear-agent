@@ -6,7 +6,7 @@ Agent skills for writing documents agents consume and configuring Claude Code re
 
 ### `dear-agent`
 
-Harness-portable reference for writing documents agents consume: skills, `AGENTS.md`, `CLAUDE.md`, documents they point to, and `.md` files by default (except `README.md` and machine-generated files). Works across **Claude Code**, **Codex**, **Antigravity**, and **OpenCode** (no plugin required).
+Harness-portable reference for writing documents agents consume: skills, `AGENTS.md`, `CLAUDE.md`, documents they point to, and `.md` files by default (except files people read, such as `README.md`, `CONTRIBUTING.md` and documentation-site pages, and machine-generated files). Works across **Claude Code**, **Codex**, **Antigravity**, and **OpenCode** (no plugin required).
 
 - [`skills/dear-agent/SKILL.md`](skills/dear-agent/SKILL.md) — universal reference for context pointers, information hierarchy, steps and completion criteria, degrees of freedom, splitting, leading words, and pruning.
 - [`skills/dear-agent/SKILL-MECHANICS.md`](skills/dear-agent/SKILL-MECHANICS.md) — skill-specific limits, model vs. user invocation across harnesses, and router skills.
@@ -15,7 +15,7 @@ Harness-portable reference for writing documents agents consume: skills, `AGENTS
 
 ### `ps-claude`
 
-Claude Code companion to `dear-agent` for choosing Claude Code primitives, authoring `.claude/` surfaces, and configuring safe, verified, long-running sessions. Delegates prose craft to `dear-agent`.
+Claude Code companion to `dear-agent` for choosing Claude Code primitives, authoring `.claude/` surfaces, and configuring safe, verified, long-running sessions. Requires `dear-agent`, which it delegates prose craft to.
 
 - [`skills/ps-claude/SKILL.md`](skills/ps-claude/SKILL.md) — primitive router, cross-cutting invariants, and completion criteria.
 - [`skills/ps-claude/AUTHORING.md`](skills/ps-claude/AUTHORING.md) — `CLAUDE.md` vs. `AGENTS.md`, `.claude/rules/`, Claude Code skill frontmatter and `verify`, `.claude/agents/`, and `REVIEW.md`.
@@ -33,34 +33,35 @@ Install both skills with the [`skills` CLI](https://github.com/vercel-labs/skill
 npx skills add thisisbernat/dear-agent
 ```
 
-Or install a single skill:
+Or install `dear-agent` on its own (`ps-claude` needs it, so install both to use `ps-claude`):
 
 ```sh
 npx skills add thisisbernat/dear-agent --skill dear-agent
-npx skills add thisisbernat/dear-agent --skill ps-claude
 ```
 
-### Via symlink from a local clone
+### From a local clone
 
-Clone the repository and symlink the skills you want into whichever harnesses you use:
+Clone the repository and link the skills into whichever harnesses you use:
 
 ```sh
 git clone https://github.com/thisisbernat/dear-agent.git
 REPO="$PWD/dear-agent"
 
 # Claude Code
+mkdir -p ~/.claude/skills
 ln -s "$REPO/skills/dear-agent" ~/.claude/skills/dear-agent
 ln -s "$REPO/skills/ps-claude" ~/.claude/skills/ps-claude
 
-# Codex
+# Codex and OpenCode
+mkdir -p ~/.agents/skills
 ln -s "$REPO/skills/dear-agent" ~/.agents/skills/dear-agent
 
-# Antigravity
-ln -s "$REPO/skills/dear-agent" ~/.gemini/config/skills/dear-agent
-
-# OpenCode
-ln -s "$REPO/skills/dear-agent" ~/.config/opencode/skills/dear-agent
+# Antigravity (a copy: it can refuse to read a skill through a symlink)
+mkdir -p ~/.gemini/config/skills
+cp -R "$REPO/skills/dear-agent" ~/.gemini/config/skills/
 ```
+
+The symlinked skills update with `git pull`; repeat the Antigravity copy after each pull.
 
 ## Origin and License
 

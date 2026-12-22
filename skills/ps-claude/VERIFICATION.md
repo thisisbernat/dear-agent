@@ -13,16 +13,16 @@ The verification branch of [`ps-claude`](SKILL.md): building deterministic check
 Hooks in `.claude/settings.json` run deterministically at lifecycle points (verify exact schema in `hooks.md`):
 
 - **`PostToolUse`** (matcher `Edit|Write`): run fast formatters or linters on touched files.
-- **`PreToolUse`** (with `matcher` and optional `if` filter): programmatic guardrails where static `permissions.deny` patterns fall short (exit `2` or return JSON `permissionDecision: "deny"`).
+- **`PreToolUse`** (with `matcher` and optional `if` filter): programmatic guardrails where static `permissions.deny` patterns fall short (exit `2` or return JSON `permissionDecision: "deny"`). Set `"onFailure": "block"` on every guardrail hook (v2.1.295 or later): by default, a hook that crashes, times out, or has a wrong path lets the call through.
 - **`Stop`**: run `scripts/check.sh` whenever Claude finishes a turn so failing checks send Claude back to fix them.
 
 **Five `Stop` hook traps that silently break enforcement**:
 
 1. **Exit code mapping**: exit `0` lets Claude stop; exit `2` blocks stopping and returns `stderr` to Claude; **exit `1` (or any other code) is treated as a broken hook and lets Claude stop anyway**. Because test runners exit `1` on failure, explicitly translate failures to `exit 2` and redirect failure output to `stderr`.
-2. **Non-empty `stdout` on `exit 2`**: print a short line (such as `echo "Checks failed"`) to `stdout` before `exit 2`. If `stdout` is empty and `stderr` contains `"no such file"` (common in test output), Claude Code mistakes it for a missing hook script.
+2. **Non-empty `stdout` on `exit 2`**: print a short line (such as `echo "Checks failed"`) to `stdout` before `exit 2`. If `stdout` is empty and `stderr` contains `No such file` or `can't open` in any letter case (common in test output), Claude Code mistakes it for a missing hook script.
 3. **Hooks run outside the sandbox**: on your laptop, a `Stop` hook running your test suite runs unsandboxed with full access to local files. Gate heavy test hooks on `[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0` so full test hooks run inside isolated cloud VMs while local hooks stay narrowly scoped to trusted linters/formatters.
-4. **Cap retries and prevent check-gaming**: track failed attempts (e.g. a counter file capped at 3 tries, returning `{"systemMessage": "..."}` and exiting `0` once exhausted) so an unfixable failure cannot burn an entire session. Include an explicit escalation line on `stderr`: tell Claude to report blockers rather than weaken or work around failing checks.
-5. **10-minute default timeout**: a timed-out hook lets Claude stop; set an explicit `timeout` (seconds) on the hook or move slow checks to CI.
+4. **Cap retries and prevent check-gaming**: Claude Code ends the turn after 8 consecutive blocks, but any tool call resets that count, so a loop of failed fixes never reaches it. Track failed attempts (e.g. a counter file capped at 3 tries, returning `{"systemMessage": "..."}` and exiting `0` once exhausted) so an unfixable failure cannot burn an entire session. Include an explicit escalation line on `stderr`: tell Claude to report blockers rather than weaken or work around failing checks.
+5. **10-minute default timeout**: a timed-out hook lets Claude stop, and `onFailure` has no effect on `Stop` hooks; set an explicit `timeout` (seconds) on the hook or move slow checks to CI.
 
 Verify hooks are registered with `/hooks`, and diagnose failures with `claude --debug`.
 
