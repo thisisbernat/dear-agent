@@ -6,7 +6,7 @@ Agent skills for writing documents agents consume and configuring Claude Code re
 
 ### `dear-agent`
 
-Harness-portable reference for writing documents agents consume: skills, `AGENTS.md`, `CLAUDE.md`, and documents they point to. Works across **Claude Code**, **Codex**, **Antigravity**, and **OpenCode** (no plugin required).
+Harness-portable reference for writing documents agents consume: skills, `AGENTS.md`, `CLAUDE.md`, documents they point to, and `.md` files by default (except `README.md` and machine-generated files). Works across **Claude Code**, **Codex**, **Antigravity**, and **OpenCode** (no plugin required).
 
 - [`skills/dear-agent/SKILL.md`](skills/dear-agent/SKILL.md) — universal reference for context pointers, information hierarchy, steps and completion criteria, degrees of freedom, splitting, leading words, and pruning.
 - [`skills/dear-agent/SKILL-MECHANICS.md`](skills/dear-agent/SKILL-MECHANICS.md) — skill-specific limits, model vs. user invocation across harnesses, and router skills.
