@@ -18,7 +18,7 @@ A new document, or an edit that adds, removes, or restructures a section, is don
 
 ## Context pointers
 
-A **context pointer** is a reference held in the agent's context that names some out-of-context material and encodes the condition for reaching it. A skill's description is one; a line in `AGENTS.md` naming a document is the same object. The pointer's _wording_, not its target, decides when the agent reaches the material, and how reliably. A must-have target behind a weakly worded pointer is a variance bug: sharpen the wording first, and inline the material only if sharpening fails.
+A **context pointer** is a reference held in the agent's context that names some out-of-context material and encodes the condition for reaching it. A skill's description is one; a line in `AGENTS.md` naming a document is the same object. The pointer's _wording_, not the body behind it, decides when the agent reaches the material, and how reliably. A must-have target behind a weakly worded pointer is a variance bug: sharpen the wording first, and inline the material only if sharpening fails.
 
 A pointer does two jobs: state what the material does, and when to use it: the **branches** that should trigger reaching it (a branch is a distinct case the document handles, so different runs take different paths through it). Every word of an always-loaded pointer costs on every turn, so it earns even harder pruning than the body:
 
@@ -27,6 +27,8 @@ A pointer does two jobs: state what the material does, and when to use it: the *
 - **Cut identity the body already carries.**
 
 A description before and after: "Helps with spreadsheets." → "Analyzes Excel spreadsheets, builds pivot tables and generates charts. Use for .xlsx files or tabular data."
+
+A document's filename (and a skill's `name`) is a pointer of its own: it is what an agent sees in a directory listing, what sits inside every link, and what the human recalls under cognitive load. When an edit shifts a document's scope, check whether its name still fits what it covers; if not, propose a rename and list the references to update rather than renaming unasked, since callers outside the workspace can break.
 
 ## The two loads
 
