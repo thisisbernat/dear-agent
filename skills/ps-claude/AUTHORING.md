@@ -66,7 +66,7 @@ Place a short, owner-authored `REVIEW.md` at the repo root so automated reviewer
 4. **Skip list**: lockfiles, generated code, and anything CI already checks.
 5. **Nit cap** (e.g. style and naming are Nits, at most five): when another agent auto-fixes review comments, uncapped nits trigger endless review/fix loops.
 
-**Enforcement gotchas**: `/code-review` and Claude Code Review read `REVIEW.md` from the **default branch** so a PR cannot weaken its own review criteria (the GitHub Action does not read it automatically). In Code Review, leniency rules like nit caps only take effect when branch rules protect the default branch.
+**Enforcement gotchas**: `/code-review` and Claude Code Review read `REVIEW.md` from the **default branch**, except that Code Review reads the base branch's copy when a PR targets another branch protected by a ruleset. Neither reads the PR's own changes, so a PR cannot weaken its own review criteria (the GitHub Action does not read the file automatically). In Code Review, leniency rules like nit caps only take effect when branch rules protect the default branch.
 
 ## Live documentation
 
